@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>제1화. 잿빛 새벽의 기록 (v15)</title>
+<title>제1화. 잿빛 새벽의 기록 (v15.2)</title>
 <style>
   :root {
     --bg-base: #0c0e11;
@@ -299,10 +299,6 @@
   details.doc-fold .doc-insert { margin:10px 0 0; }
   body.font-large .prose p { font-size:1.18rem; }
   body.font-large .choice-item { font-size:1.1rem; }
-  body.light-theme { --bg-base:#eef0f2; --bg-paper:#ffffff; --border-line:#c9d0d8; --text-primary:#1c2430; --text-secondary:#4c5a68; }
-  body.light-theme .book-title, body.light-theme .chapter-heading, body.light-theme .prose p.dialogue, body.light-theme .prose p.thought { color:#1c2430; }
-  body.light-theme .choice-item { background:#f4f6f8; border-color:#c9d0d8; color:#1c2430; }
-  body.light-theme .doc-insert, body.light-theme .eval-panel, body.light-theme .ending-header { background:#f0f3f6; color:#1c2430; }
   @media (max-width: 600px) {
     .hud-strip { position: static; top: auto; box-shadow: none; }
     .novel-sheet { padding: 24px 18px; }
@@ -327,6 +323,7 @@
       <div class="hud-item"><span>상태</span><strong id="hud-cond" class="good">양호</strong></div>
       <div class="hud-item"><span>체력</span><strong id="hud-hp">100</strong></div>
       <div class="hud-item"><span>판단 미스</span><strong id="hud-miss">0/3</strong></div>
+      <div class="hud-item"><span>남은 시간</span><strong id="hud-time">25분</strong></div>
       <div class="hud-item"><span>가진 것</span><strong id="hud-hold">장부 ✕ · 녹음칩 ✕ · 은분탄 3발</strong></div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
@@ -342,7 +339,8 @@
       · 장부와 녹음칩을 모아 마지막 협상에서 이기는 것.<br>
       · 잘못 고르면 다치고, 판단 미스 3번이면 작전 실패.<br>
       · 뒤로가기는 탄약·체력까지 복구됩니다.<br>
-      · 읽은 장면은 ‘다음 분기점까지 스킵’으로 건너뜁니다.
+      · 읽은 장면은 ‘다음 분기점까지 스킵’으로 건너뜁니다.<br>
+      · 남은 시간은 표시용입니다. 0분이 돼도 실패하지 않습니다.
     </div>
     <div class="chapter-kicker" id="scene-kicker"></div>
     <h1 class="chapter-heading" id="scene-title"></h1>
@@ -357,7 +355,6 @@
       <button class="text-btn" id="resume-btn" onclick="resumeProgress()" style="display:none;">이어하기</button>
       <button class="text-btn" onclick="resetStory()">처음부터 다시 읽기</button>
       <button class="text-btn" id="font-toggle" onclick="toggleFontSize()">글자 크게</button>
-      <button class="text-btn" id="theme-toggle" onclick="toggleTheme()">밝은 테마</button>
     </span>
     <span><span id="save-note"></span> <span id="scene-counter"></span></span>
   </div>
@@ -390,7 +387,15 @@ const gameState = {
   injured: false,
   askedLocation: false,
   negCard: "",
-  stepCount: 0
+  stepCount: 0,
+  timeLeft: 25,
+  knowsInterphone: false,
+  earlyArrival: false,
+  contactedSeoyeon: "",
+  stealth: false,
+  driveIntel: false,
+  knowsWardenName: false,
+  caredForSeoyeon: false
 };
 
 let currentNodeId = "ch1_call";
@@ -416,6 +421,11 @@ function diffToast(b, a) {
   if (a.hasLedger && !b.hasLedger) m.push("한진우 장부 획득");
   if (a.hasInsiderInfo && !b.hasInsiderInfo) m.push("감찰 녹음칩 획득");
   if (a.hasLog && !b.hasLog) m.push("접점 이력 획득");
+  if (a.contactedSeoyeon !== b.contactedSeoyeon) m.push(b.contactedSeoyeon === "full" ? "서연과 교신 완료" : "서연 교신 끊김");
+  if (!a.stealth && b.stealth) m.push("은밀 이동");
+  if (a.driveIntel && !b.driveIntel) m.push("감찰위 단서 확인");
+  if (a.knowsWardenName && !b.knowsWardenName) m.push("파수꾼 이름 확인");
+  if (a.caredForSeoyeon && !b.caredForSeoyeon) m.push("서연 상태 확인");
   if (a.injured && !b.injured) m.push("부상 · 상태 악화");
   if (m.length) showToast(m.join(" · "));
 }
@@ -426,12 +436,11 @@ function saveProgress() {
     const rb = document.getElementById('resume-btn'); if (rb) { rb.style.display = ''; rb.textContent = '이어하기 · ' + gameState.stepCount + '장면부터'; }
   } catch (e) {}
 }
-function loadSettings(){try{const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");if(s.fontLarge)document.body.classList.add('font-large');if(s.lightTheme)document.body.classList.add('light-theme');const f=document.getElementById('font-toggle');if(f)f.textContent=s.fontLarge?"글자 작게":"글자 크게";const u=document.getElementById('theme-toggle');if(u)u.textContent=s.lightTheme?"어두운 테마":"밝은 테마";}catch(e){}}
+function loadSettings(){try{const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");if(s.fontLarge)document.body.classList.add('font-large');const f=document.getElementById('font-toggle');if(f)f.textContent=s.fontLarge?"글자 작게":"글자 크게";}catch(e){}}
 function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ fontLarge: document.body.classList.contains('font-large'), lightTheme: document.body.classList.contains('light-theme') })); } catch (e) {}
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ fontLarge: document.body.classList.contains('font-large') })); } catch (e) {}
 }
 function toggleFontSize() { document.body.classList.toggle('font-large'); saveSettings(); loadSettings(); }
-function toggleTheme() { document.body.classList.toggle('light-theme'); saveSettings(); loadSettings(); }
 function skipToBranch(){let g=0;while(g++<30){if(gameState.hp<=0||gameState.badChoices>=3)break;const n=storyNodes[currentNodeId];if(!n||!n.choices||n.choices.length!==1)break;let rs=[];try{rs=JSON.parse(localStorage.getItem(READ_KEY)||"[]");}catch(e){}if(!rs.includes(currentNodeId))break;const rb=rs.slice();const c=n.choices[0];if(c.requiresAmmo&&gameState.ammo<c.requiresAmmo)break;if(c.requiresChip&&!gameState.hasInsiderInfo)break;if(c.requiresLedger&&!gameState.hasLedger)break;const b=snapshotState();historyStack.push({nodeId:currentNodeId,state:b});if(c.action)c.action();goNode(c.next);const l=storyNodes[currentNodeId];if(!l||l.isEnding)break;if(!rb.includes(currentNodeId))break;if(l.choices&&l.choices.length!==1)break;}scrollToSheetTop();}
 function resumeProgress() {
   try {
@@ -465,7 +474,7 @@ const storyNodes = {
 <p class="dialogue">“……강태현 요원님. 맞죠? 헉, 헉…… 성수동 구 변전소…….”</p>
 <p>여자의 목소리다. 숨이 턱까지 찼다.</p>
 <p class="dialogue">“누구십니까. 위치부터 밝히세요.”</p>
-<p class="dialogue">“지하 2층 배전실. 4번 접지 차단기 풀렸습니다. 20분 안에 코어 임계치 넘어가요.”</p>
+<p class="dialogue">“지하 2층 배전실. 4번 접지 차단기 풀렸습니다. 25분 안에 코어 임계치 넘어가요.”</p>
 <p>관자놀이가 바늘로 찌르듯 욱신거렸다. 누전이 아니다. 땅밑 원념이 역류하고 있다.</p>
 <p class="dialogue">“소방에 먼저 넣으세요.”</p>
 <p class="dialogue">“폐쇄 시설이라 안 돼요. 오빠 비상 노트 마지막 장에 요원님 이름이 있어요.”</p>
@@ -473,24 +482,25 @@ const storyNodes = {
 <p class="dialogue">“오빠 성함이 한진우 씨입니까?”</p>
 <p class="dialogue">“한서연입니다. 오빠 동생이에요. 지난주 작업실 이중 바닥에서 노트랑 열쇠를 찾았어요. 마스터키 코드로 새벽에 혼자 들어갔다가 차단기까지 내렸는데, 지하에선 전파가 안 터져서 지상으로 다시 올라온 거예요.”</p>
 <p>철문이 바닥을 긁는 쇳소리. 펌프가 물을 토해 냈다.</p>
-<p class="dialogue">“방화문이 닫히고 있어요! 지금 안 내려가면 기록실에 못 들어가요. 감사실 오면 오빠 흔적까지 다 태워요. 제발, 20분 안에……!”</p>
-<p>끊기기 직전, 유압 클로저가 낑낑거리며 문을 미는 소리가 들렸다. 1994년식 방화문. 해정되면 완전히 닫히는 데 30분 가까이 걸리는 고물이다. 침수된 기름이 굳어 더 느려졌다. 서연이 지금 내려가면, 내가 도착했을 때도 틈은 남아 있다.</p>
+<p class="dialogue">“방화문이 닫히고 있어요! 지금 안 내려가면 기록실에 못 들어가요. 감사실 오면 오빠 흔적까지 다 태워요. 제발, 25분 안에……!”</p>
+<p>끊기기 직전, 유압 클로저가 낑낑거리며 문을 미는 소리가 들렸다. 1994년식 방화문. 해정되면 완전히 닫히는 데 35분 가까이 걸리는 고물이다. 침수된 기름이 굳어 더 느려졌다. 해정된 게 03시 50분, 완전히 닫히는 건 04시 25분쯤이다. 서연이 지금 내려가면, 내가 도착했을 때도 틈은 남아 있다.</p>
 <p>통화가 끊겼다. 정식 보고를 올리면 최태식 귀에 먼저 들어간다.</p>
-<p>20분이면 04시 20분. 임계치다. 압력이 새기 시작하면 지하에 물이 차오른다. 한 시간 안에 성수역까지 휘말린다.</p>
+<p>25분이면 04시 25분. 임계치다. 압력이 새기 시작하면 지하에 물이 차오른다. 한 시간 안에 성수역까지 휘말린다.</p>
 <p>현관에서 단말로 비인가 조회를 돌렸다. 40초. 삭제된 감사실 서버 흔적이 떴다.</p>
+<p>지금 머무는 안가는 변전소에서 차로 8분 거리, 뚝섬 쪽이다. 출동 가방은 현관에 미리 챙겨 두는 습관이다. 옷 입고, 가방 들고, 차 시동까지 10분이면 된다.</p>
 <p>코트, 파형 분석기, 티타늄 쐐기, 나이프. 리볼버 실린더를 열었다. 은분탄, 딱 세 발. 보급은 한 달에 세 발까지다.</p>
 <p>현관 거울에 비친 내 얼굴은 아직 잠이 덜 깬 채였다. 베테랑 현장 요원의 새벽 출동은 늘 이런 얼굴이었다.</p>
-<p>시계는 네 시 두 분. 20분. 문이 닫힌다.</p>`,
+<p>시계는 네 시를 갓 지났다. 25분. 문이 닫힌다.</p>`,
     choices: [
-      { text: "서연에게 위치 확인", sub: "위치를 다시 확인한다. 단서를 얻는다.", next: "ch1_drive", action: () => { gameState.askedLocation = true; } },
-      { text: "바로 출발", sub: "확인 없이 곧장 차에 오른다.", next: "ch1_drive" }
+      { text: "서연에게 위치 확인", sub: "단서를 얻지만 2분 늦는다. 인터폰 위치를 알게 된다.", next: "ch1_drive", timeCost: 1, action: () => { gameState.askedLocation = true; gameState.knowsInterphone = true; } },
+      { text: "바로 출발", sub: "2분 아낀다. 문틈이 더 넓다.", next: "ch1_drive", timeCost: -1, action: () => { gameState.earlyArrival = true; } }
     ]
   },
   "ch1_drive": {
     kicker: "제1장 · 새벽의 강변북로",
     title: "빗속의 기록 조회",
     stepLabel: "제1장",
-    text: `<p>04시 05분. 강변북로, 와이퍼가 빗물을 밀어냈다. 한강 위 물안개. 대교 항공장애등이 흐릿하게 번졌다.</p>
+    text: `{{driveDepart}}
 {{locationClue}}
 <p>조수석 파형 분석기. 출발 전 조회 결과가 떠 있다. 운전 중엔 못 본다. 신호 대기 때나 볼 일이다.</p>
 <p>한진우. 3년 전 성수동 굴착 현장 지맥 역류를 이틀 만에 틀어막은 민간 자문관. 봄에 사라졌다. 직후 최태식이 사무실을 뒤집어엎고 캐비닛을 쓸어갔다.</p>
@@ -504,18 +514,19 @@ const storyNodes = {
 <p>성수대교를 건넜다. 3년 전 오진석 팀장이 흙벽에 깔리기 직전까지 무전을 잡고 있던 곳이다. 다리를 건널 때마다 그날 밤 흙냄새가 떠올랐다.</p>
 <p>성수동 공단 골목. 셔터 내린 철공소. 젖은 폐타이어. 배달 오토바이 한 대가 미끄러지듯 지나갔다.</p>
 <p>북단 램프 신호에 걸렸다. 무전기에서 서울청 교신이 스쳤다. ‘성수2가 공단 변전소 주변 가로등 전압 불안정. 주거 단지 미세 지진 민원 3건.’</p>
-<p>신호 대기 중에야 마지막 줄을 다시 읽었다. 최태식은 이미 명분을 챙겨 뒀다.</p>
 <p>지하 어딘가에서 새어 나온 파동이 지반을 뚫고 전력망에 간섭하고 있다. 임계점을 넘기면 첫차를 기다리는 성수역 시민 수천 명이 휘말린다. 첫차는 아직 오지 않았다. 대합실에 사람들이 모여들 참이다.</p>
-<p>액셀을 밟았다. 04시 12분. 8분 남았다.</p>`,
+{{driveHook}}`,
     choices: [
-      { text: "골목 막다른 곳에 차를 세우고 성수동 구 변전소 정문으로 접근한다.", next: "ch1_gate" }
+      { text: "조회 결과 더 읽기", sub: "감찰위 단서를 확인한다. 1분 소모.", next: "ch1_gate", timeCost: 1, action: () => { gameState.driveIntel = true; } },
+      { text: "바로 간다", sub: "조회 없이 곧장 간다. 1분 절약.", next: "ch1_gate", timeCost: -1 }
     ]
   },
   "ch1_gate": {
     kicker: "제1장 · 젖은 붉은 자국",
     title: "성수동 구 변전소",
     stepLabel: "제1장",
-    text: `<p>04시 20분. 성수동 공장 지대 막다른 골목. 젖은 쇳내, 폐유 냄새.</p>
+    text: `{{gateArrival}}
+{{driveReadLine}}
 <p>1994년 7월 이 지하 배전실이 침수돼 야간 근무자 네 명이 죽었다. 공식 기록은 사고. 땅은 지금도 물을 품고 있다.</p>
 <p>녹슨 펜스 너머 붉은 벽돌 2층 변전소. 쪽문 쇠사슬은 볼트 커터로 잘려 있다. 서연이 들어간 흔적이다. 낮이면 폐건물 취급을 받을 이곳이, 밤이면 도시 아래의 압력을 떠안는 피뢰침 노릇을 하고 있다.</p>
 <p>외벽 배전 함체를 열었다. 지락 경보등이 붉게 점멸한다. 배수 펌프 전류는 비정상이다. 1층 회랑은 이미 물이 찼다.</p>
@@ -531,7 +542,7 @@ const storyNodes = {
     choices: [
       { text: "쐐기 박고 로그 확인", sub: "문을 고정하고 접점 이력을 확인한다.", next: "ch2_log", action: () => { gameState.hasLog = true; } },
       { text: "결계 읽고 스며들기", sub: "주사·은분 배열을 읽고 기척을 죽여 들어간다.", next: "ch2_ward" },
-      { text: "몸을 날려 돌진", sub: "문이 닫히기 전 지하로 뛰어내린다. 위험: 체력 -35·부상", next: "ch2_rush", action: () => { gameState.injured = true; gameState.hp -= 35; gameState.badChoices++; } }
+      { text: "몸을 날려 돌진", subFn: (s) => `문이 닫히기 전 지하로 뛰어내린다. 위험: 체력 -${s.earlyArrival ? 25 : 35}·부상`, next: "ch2_rush", action: () => { gameState.injured = true; gameState.hp -= gameState.earlyArrival ? 25 : 35; gameState.badChoices++; } }
     ]
   },
   "ch2_log": {
@@ -543,8 +554,8 @@ const storyNodes = {
 <p>파형 분석기 프로브를 단자에 물렸다. 릴레이 카운터 바늘은 멈춘 채였다. EEPROM 칩 표면엔 유성펜 점검 날짜가 흐릿하게 남아 있다. 2023년 11월. 한진우가 마지막으로 이곳을 점검한 날짜다.</p>
 <div class="doc-insert">[출입 제어반 이력]
 - 03:48 외곽 루프 단선
-- 03:54 관리자 마스터키 인증 / 방화문 해정
-- 03:58 4번 접지 차단기 개방
+- 03:50 관리자 마스터키 인증 / 방화문 해정
+- 03:55 4번 접지 차단기 개방
 - 03:59 센서 임계치 180% 초과
 - 04:11 감사실 본부로 경보 송출</div>
 <p>서연은 갇힌 게 아니다. 마스터키를 들고 제 발로 들어갔다. 한진우의 마스터키는 비공개 수배인데도 살아 있다. 최태식이 장부를 회수하려고 열어 둔 미끼다.</p>
@@ -552,7 +563,7 @@ const storyNodes = {
 <p>계단이 끝나자 냉수가 구두 발목을 삼켰다. 폭 2.8미터, 길이 35미터. 붉은 비상등 아래 회랑이 뻗어 있다. 피복 벗겨진 케이블 끝에서 푸른 스파크가 수면을 비췄다.</p>
 <p>35미터. 몇 분이 걸릴지 모른다. 한 걸음도 허투루 내디딜 수 없다.</p>`,
     choices: [
-      { text: "침수된 회랑 안쪽으로 발걸음을 옮기며 주변 배전 설비를 살핀다.", next: "ch2_corridor_walk" }
+      { text: "회랑 안쪽으로 이동한다", next: "ch2_corridor_walk" }
     ]
   },
   "ch2_ward": {
@@ -567,7 +578,7 @@ const storyNodes = {
 <p>잔류 파동 사각을 밟으며 문틈으로 미끄러졌다. 발목까지 냉수. 벽면 타일 사이로 푸른 정전기가 실처럼 번졌다. 턱 위로만 걸었다.</p>
 <p>결계가 뒤집혀 있다. 누가, 왜?</p>`,
     choices: [
-      { text: "회랑 깊은 곳으로 진입하며 전방의 기척을 살핀다.", next: "ch2_corridor_walk" }
+      { text: "회랑 깊은 곳으로 진입한다", next: "ch2_corridor_walk" }
     ]
   },
   "ch2_rush": {
@@ -580,7 +591,7 @@ const storyNodes = {
 <p>어깨 관절이 욱신거렸다. 셔츠 어깨가 검붉게 멍들었다. 보온 패드를 꺼내 상처에 눌러 붙였다. 패드가 차가운 상처를 데웠다. 냉기가 뼈마디까지 스며드는 걸 막는 게 우선이었다.</p>
 <p>뒤는 막혔다. 앞만 있다.</p>`,
     choices: [
-      { text: "배전반 뒤에서 몸을 일으켜 회랑 깊은 곳을 살핀다.", next: "ch2_corridor_walk" }
+      { text: "회랑 깊은 곳을 살핀다", next: "ch2_corridor_walk" }
     ]
   },
   "ch2_corridor_walk": {
@@ -589,7 +600,7 @@ const storyNodes = {
     stepLabel: "제2장",
     text: `<p>지하 1층 회랑. 1994년 폐쇄 당시 모습 그대로다. 벽면엔 허리 높이까지 시커먼 수위 흔적. 32년 전 물이 차올랐던 높이다.</p>
 <p>04시 30분. 임계치는 지났다. 냉수가 코어를 식히고, 압력은 새는 쪽으로 빠진다. 버티는 시간이다.</p>
-<p>물 위로 깨진 안전모 조각, 누렇게 변색된 교대판이 떠다녔다. 명패가 보였다. ‘야간 당직 반장: 최영철 / 배전 기사: 박성훈, 이기태, 정민수.’ 네 명. 그날 밤 이후 돌아가지 못한 이름들이다.</p>
+{{nameplateLine}}
 <p>배전반 철문 안쪽. 1994년 7월 14일 야간 점검 일지. ‘23:40 집중호우 경보. 집수정 수위 급상승. 배수 펌프 증설 요청, 응답 없음. 1층 방화문 외부 잠금장치 작동 확인됨.’</p>
 <p>공식 기록은 침수 사고. 일지 한 줄이 뒤집는다. 사고가 아니다. 봉쇄다. 네 사람은 직접 펌프를 돌리러 내려갔다가 갇혔다.</p>
 <p>물방울 소리. 똑, 똑. 변압기 웅웅거림이 낮게 깔렸다. 32년 전 그날 밤, 네 사람도 이 소리를 들었을 것이다. 지금 내 발목을 적시는 냉기도 그날 밤과 다르지 않았다.</p>
@@ -597,7 +608,8 @@ const storyNodes = {
 <p>그때 물속에서 차가운 손이 내 발목을 움켜쥐었다. 뿌리치자 물거품처럼 흩어졌다. 놈은 이미 회랑에 있었다.</p>
 <p>오른쪽 콘크리트 기둥 뒤로 숨었다. 문 앞에서 같은 질문. 누가 잠갔나.</p>`,
     choices: [
-      { text: "기둥 그림자에 몸을 붙인 채 회랑 중앙의 형체를 직시한다.", next: "ch2_warden" }
+      { text: "명패를 읽는다", sub: "파수꾼 이름을 확인한다. 1분 소모.", next: "ch2_warden", timeCost: 1, action: () => { gameState.knowsWardenName = true; } },
+      { text: "그냥 지나간다", sub: "명패를 보지 않고 지나간다. 1분 절약.", next: "ch2_warden", timeCost: -1 }
     ]
   },
   "ch2_warden": {
@@ -606,7 +618,7 @@ const storyNodes = {
     stepLabel: "제2장",
     text: `<p>회랑 한가운데, 붉은 비상등 아래 검은 윤곽이 일어났다. 키 2미터는 넘어 보인다. 빛바랜 황토색 작업복. 찌그러진 노란 안전모. 얼굴 자리엔 이목구비 대신 젖은 머리카락과 검은 물그림자만 소용돌이쳤다.</p>
 <p>깨진 손전등 끝에선 불빛 대신 시커먼 안개가 뚝뚝 흘러 수면을 검게 물들였다.</p>
-<p>명패 속 야간 당직 반장 최영철이 아니었을까. 그날 밤 이 회랑에 갇혔던 사내의 모습 그대로였다.</p>
+{{wardenNameLine}}
 <p>안전모 스티커. ‘안전 제일.’ 반쯤 지워졌다. 손전등은 아직도 손에 쥐어져 있다. 불빛은 꺼졌지만 손아귀는 풀리지 않았다. 그 손이 지금도 회랑을 지키고 있었다.</p>
 <p class="dialogue">“……배수 펌프…… 안 돌아가…… 왜 아무도…… 안 내려와…….”</p>
 <p>전류 잡음 섞인 쉰 목소리. 양옆 고압 케이블 다발이 구렁이처럼 들썩이며 푸른 전류를 뿜었다.</p>
@@ -633,7 +645,7 @@ const storyNodes = {
 <p>최태식. 냄새 하나는 기가 막히게 맡는다. 비상 계단이 아니다. 반대편 케이블 점검 통로로 먼저 내려가야 한다.</p>
 <p>1조는 기록실로 간다. 먼저 가야 한다.</p>`,
     choices: [
-      { text: "숨을 죽이고 지하 2층 동력 제어실 안으로 몸을 숨긴다.", next: "ch2_5_flashback" }
+      { text: "동력 제어실에 숨는다", next: "ch2_5_flashback" }
     ]
   },
   "ch2_shoot": {
@@ -647,7 +659,7 @@ const storyNodes = {
 <p>실린더를 열었다. 남은 은분탄은 이제 {{ammoWord}}뿐이다. 한 발 쓴 대가로 위치를 광고했다. 장부는 챙겼다.</p>
 <p>총성은 아래층까지 갔다. 이제 숨을 곳이 없다.</p>`,
     choices: [
-      { text: "타격대가 올라오기 전 지하 2층 동력 제어실 안으로 몸을 숨긴다.", next: "ch2_5_flashback" }
+      { text: "동력 제어실에 숨는다", next: "ch2_5_flashback" }
     ]
   },
   "ch2_bypass": {
@@ -661,7 +673,7 @@ const storyNodes = {
 <p class="dialogue">“여기는 감사실 현장 타격 1팀. 복도 기록실부터 확보한다. 한진우가 남긴 흔적은 종이 한 장도 남기지 말고 수거해.”</p>
 <p>놈들이 먼저 기록실에 닿으면 단서 하나 남지 않는다.</p>`,
     choices: [
-      { text: "일단은 지하 2층 동력 제어실 안으로 몸을 숨긴다.", next: "ch2_5_flashback" }
+      { text: "동력 제어실에 숨는다", next: "ch2_5_flashback" }
     ]
   },
   "ch2_5_flashback": {
@@ -678,7 +690,7 @@ const storyNodes = {
 <p>구호함에서 거즈와 진통 스프레이를 챙겼다. 04시 40분. 출혈은 멎었다. 약효는 한시적이다.</p>
 <p>그 전에 의식까지 끝내야 한다.</p>`,
     choices: [
-      { text: "동력 제어실 출입문 틈으로 복도 상황을 살피며 기록실로 접근한다.", next: "ch2_5_corridor" }
+      { text: "복도를 살펴 기록실로 간다", next: "ch2_5_corridor" }
     ]
   },
   "ch2_5_corridor": {
@@ -692,7 +704,8 @@ const storyNodes = {
 <p>두 요원이 모퉁이를 도는 틈에 반대편 폐쇄 기록실 앞까지 미끄러졌다.</p>
 <p>04시 45분. 10분 안에 코어를 멈추지 못하면 1층 회랑이 허리까지 잠긴다. 퇴로가 끊긴다.</p>`,
     choices: [
-      { text: "재빨리 폐쇄 기록실 안으로 들어가 문을 잠근다.", next: "ch3_archive" }
+      { text: "인터폰으로 서연에게 연락", sub: "구내 인터폰으로 서연을 부른다.", next: "ch3_archive", action: () => { gameState.contactedSeoyeon = gameState.knowsInterphone ? "full" : "partial"; } },
+      { text: "조용히 지나간다", sub: "소리 없이 기록실로 간다.", next: "ch3_archive", action: () => { gameState.stealth = true; } }
     ]
   },
   "ch3_archive": {
@@ -700,6 +713,7 @@ const storyNodes = {
     title: "인주 결계와 역접지 도면",
     stepLabel: "제3장",
     text: `<p>폐쇄 기록실 문을 열고 안쪽 걸쇠를 잠갔다. 적색 손전등을 켰다. 먼지, 곰팡이 냄새. 04시 45분. 의식까지 5분 남았다.</p>
+{{stealthLine}}
 <p id="archive-doc-intro"></p>
 <p>핵심은 한 줄이었다. 30억이 사라졌고, 봉인석이 잘려 나갔다.</p>
 <details class="doc-fold"><summary>기록 펼치기 — 한진우 점검 기록</summary>
@@ -715,9 +729,7 @@ const storyNodes = {
 <div class="doc-insert">[2026년 5월 19일 — 비상 메모]
 서연아, 연락이 두절돼도 제4번 차단기는 혼자 내리지 마라. 차단기를 내리면 네 명의 원혼이 성수동 전체를 집어삼킨다. 현장 대응반 강태현 요원에게 이 '역접지 술식(폭주 에너지를 땅속 지맥으로 돌려보내는 술식) 도면'을 건네라. 세 접지 지주 청동 캡에 주사·은분 탄두를 박아 산화 피막을 깨면, 폭주 에너지를 한강 하부 암반 지맥으로 방류할 수 있다.</div></details>
 <p>{{ledgerPhotoSentence}}</p>
-<p>천장 스피커가 지지직거렸다.</p>
-<p class="dialogue">“아직 살아 있어요. 레버는 내가 쥐고 있어요—”</p>
-<p>말이 뚝 끊겼다.</p>
+{{seoyeonSpeaker}}
 <p>그때 천장 스피커로 서연의 비명이 울렸다.</p>
 <p class="dialogue">“무슨 짓이에요! 쏘지 마! 코어에 실탄을 쏘면 전부 폭발한다고요!”</p>
 <p>타앙! 타아앙—! 복도 끝 접지실 쪽에서 총성 두 발. 코일이 찢어지는 비명음과 함께 바닥이 흔들렸다. 박 경위 놈들이 고압 코어 앞에서 실탄을 갈긴 것이다.</p>
@@ -748,7 +760,7 @@ const storyNodes = {
 <p>코웃음이 났다. 절벽 끝에서 밧줄 하나 붙잡고 버티는 놈이다.</p>
 <p>입에 손수건을 물리고 무전기 녹음 칩을 빼냈다. 검은 칩. 박 경위 목소리가 그대로 남아 있다. 칩 하나가 최 실장의 목줄이다.</p>`,
     choices: [
-      { text: "유지보수 통로를 지나 심부 접지실 전실로 진입한다.", next: "ch4_descent" }
+      { text: "전실로 진입한다", next: "ch4_descent" }
     ]
   },
   "ch4_kneecap": {
@@ -777,7 +789,7 @@ const storyNodes = {
 <p>부사수 다리를 걸어 넘어뜨리고 이중 격벽 방화문을 잠갔다. 늑골에 금이 갔다. 벽을 짚고 통로를 내려갔다. 식은땀이 빗물처럼 흘렀다.</p>
 <p>벽을 짚지 않으면 설 수 없었다. 접지실까지 몇 걸음 남았나.</p>`,
     choices: [
-      { text: "이를 악물고 심부 접지실 전실로 발을 내딛는다.", next: "ch4_descent" }
+      { text: "전실로 발을 내딛는다", next: "ch4_descent" }
     ]
   },
   "ch4_descent": {
@@ -794,7 +806,8 @@ const storyNodes = {
 <p><em>‘각 접점은 박은 뒤 30초 안에 다음 접점까지 연결해야 한다. 세 접점을 모두 잇는 순간 삼각 회로가 완성돼 스스로 안정화된다.’</em></p>
 <p>통로 너머 접지실 안쪽에서 박 경위의 고함과 서연의 거친 숨소리가 들렸다.</p>`,
     choices: [
-      { text: "접지실로 들어선다", sub: "그대로 심부 변압 접지실 중앙으로 들어간다.", next: "ch4_altar" },
+      { text: "천천히 내려간다", sub: "안전하게, 소리 없이 내려간다.", next: "ch4_altar" },
+      { text: "서둘러 내려간다", sub: "빠르게 내려간다. 위험: 체력 -10, 1분 절약.", next: "ch4_altar", timeCost: -1, action: () => { gameState.hp -= 10; } },
       { text: "봉인석에 은분탄 박기", sub: "산화 피막을 깨 접점을 미리 확보한다. 은분탄 1발 소모.", next: "ch4_altar", requiresAmmo: 1, action: () => { gameState.ammo--; } }
     ]
   },
@@ -811,6 +824,7 @@ const storyNodes = {
 <p class="dialogue">“저 미친년이—! 다리 쏴서 레버에서 떼어 내! 코어 터지기 전에 강제로 진압해!”</p>
 <p class="dialogue">“네가 차단기를 내렸지. 오빠 메모는 봤나.”</p>
 <p class="dialogue">“봤어요. 그래서 레버를 쥔 거예요. 내가 막아야 했으니까요.”</p>
+{{contactRecall}}
 <p>박 경위가 방아쇠를 당기려는 찰나, 접지실 입구 철기둥 뒤에서 걸어 나오며 두 사람 사이로 끼어들었다.</p>
 <p class="dialogue">“총 내리시죠, 박 경위님. 여기서 한 발만 더 쏘면 밸브를 당기기 전에 코어 자기장이 먼저 터집니다.”</p>
 <p class="dialogue">“반경 2킬로미터가 날아가면 최 실장님이 칭찬이라도 해 주신답니까? 당신부터 여기서 증발할 텐데요.”</p>
@@ -873,11 +887,12 @@ const storyNodes = {
 <p class="dialogue">“박성훈. 이기태. 정민수.”</p>
 <p>스파크가 튀었다. 세 지주가 하나로 이어졌다.</p>`;
       }
+      if (s.knowsWardenName) mid = mid.replace("“최영철.”", '<p>명패에서 본 이름이다. 그날 밤 회랑에서 읽은 이름, 최영철.</p>\n<p class="dialogue">“최영철.”</p>');
       return head + mid + tail;
     },
     action: () => { const u = gameState.ammo; gameState.ammo = 0; const m = 3 - Math.max(0, u); if (m > 0) gameState.hp = Math.max(5, gameState.hp - 5 * m); },
     choices: [
-      { text: "역접지 메인 밸브를 개방하고 코어의 에너지를 지맥으로 방류한다.", next: "ch5_climax" }
+      { text: "메인 밸브를 개방한다", next: "ch5_climax" }
     ]
   },
   "ch5_ritual_solo": {
@@ -917,7 +932,8 @@ const storyNodes = {
 <p>서연은 금빛 입자가 사라진 허공에 묵념한 뒤 내 부축을 받으며 일어섰다.</p>
 <p class="dialogue">“감상은 지상에 올라가서 하시죠. 밖에 반갑지 않은 손님들이 와 있을 테니까요.”</p>`,
     choices: [
-      { text: "한서연을 부축해 지상으로 올라간다.", next: "ch6_crossroad" }
+      { text: "서연 상태 먼저 확인", sub: "어깨 출혈부터 확인한다. 1분 소모.", next: "ch6_crossroad", timeCost: 1, action: () => { gameState.caredForSeoyeon = true; } },
+      { text: "바로 지상으로 올라간다", sub: "확인 없이 곧장 올라간다. 1분 절약.", next: "ch6_crossroad", timeCost: -1 }
     ]
   },
   "ch6_crossroad": {
@@ -925,6 +941,7 @@ const storyNodes = {
     title: "골목 끝의 대면",
     stepLabel: "제6장",
     text: `<p>지상 출입구 철문을 밀고 나왔다. 밤새 내리던 겨울비는 그쳐 있었다. 오전 다섯 시. 짙은 어둠 위로 차가운 새벽안개가 낮게 깔렸다. 공단 골목 주황빛 나트륨 가로등만 눅눅하게 번지고 있다.</p>
+{{climaxCareRecall}}
 <p>코트 주머니 속 파형 분석기가 짧게 진동했다. 로컬 저장 데이터, 외부 송신 대기 상태다. 05시 정각.</p>
 <p>이 시간에 이 골목에 사람이 있을 리 없다. 공장들은 문 열기 전. 감사실은 골목 양끝에 통제선을 쳤다. ‘변칙 오염 구역 통제.’</p>
 <p>안개가 자욱해서 세단 네 대가 들어온 것조차 안 보였을 것이다. 목격할 수 없게 만든 거다.</p>
@@ -1000,7 +1017,14 @@ const storyNodes = {
       const ra = s.ritualAmmo >= 0 ? s.ritualAmmo : s.ammo;
       const perfect = s.hasLedger && s.hasInsiderInfo && ra >= 2 && s.hp >= 80 && !s.injured && s.badChoices === 0;
       const verdict = perfect ? "패가 완벽하다. 도망칠 구멍 없다." : (ra === 0 && s.hasLedger) ? "탄환이 없다. 최태식이 허세를 간파한다." : (!s.hasLedger || !s.hasInsiderInfo) ? "단서가 부족하다. 협상은 먹히지 않는다." : "패는 갖췄지만 금이 가 있다.";
-      return `<p>패를 확인한다.</p><div class="eval-panel">협상 패<br>· 장부: ${s.hasLedger ? "보유" : "없음"} · 녹음칩: ${s.hasInsiderInfo ? "보유" : "없음"}<br>· 서연의 증언: 보유 (현장 목격자·피해자)<br>· 의식 진입 탄환: ${ra}발 · 현재: ${Math.max(0, s.ammo)}발 · 컨디션: ${cond} (체력 ${Math.max(0, s.hp)}) · 판단 미스: ${s.badChoices}회<br>${verdict}</div>`;
+      const flagLines = [
+        s.contactedSeoyeon === "full" ? "· 서연과 교신: 완료 (레버·어깨 상태 확인)" : null,
+        s.contactedSeoyeon === "partial" ? "· 서연과 교신: 끊김 (한 토막만 들음)" : null,
+        s.stealth ? "· 은밀 이동: 타격대에 노출되지 않음" : null,
+        s.driveIntel ? "· 감찰위 소집 예정 확인 (운전 중 조회)" : null,
+        s.knowsWardenName ? "· 파수꾼 정체 파악 (명패 확인)" : null
+      ].filter(Boolean).join("<br>");
+      return `<p>패를 확인한다.</p><div class="eval-panel">협상 패<br>· 장부: ${s.hasLedger ? "보유" : "없음"} · 녹음칩: ${s.hasInsiderInfo ? "보유" : "없음"}<br>· 서연의 증언: 보유 (현장 목격자·피해자)${flagLines ? "<br>" + flagLines : ""}<br>· 의식 진입 탄환: ${ra}발 · 현재: ${Math.max(0, s.ammo)}발 · 컨디션: ${cond} (체력 ${Math.max(0, s.hp)}) · 판단 미스: ${s.badChoices}회<br>${verdict}</div>`;
     },
     text: ``,
     choices: [
@@ -1024,6 +1048,8 @@ const storyNodes = {
 <p>최 실장이 세단에 올라탔다. 감찰 요원들도 썰물처럼 빠져나갔다.</p>
 <p>오전 아홉 시 정각. 서울성모병원 특실 복도. 엘리베이터 문이 열렸다. 수척하지만 걸음은 단단한 한진우가 나왔다. 서연이 울음을 터뜨리며 달려가 안겼다.</p>
 <p class="dialogue">“오빠, 이제 집에 가자. 내가 찾았어, 오빠.”</p>
+{{contactEpilogue}}
+{{caredEpilogue}}
 <p>자판기 캔커피를 들이켰다. 한진우가 걸어와 고개를 숙였다.</p>
 <p class="dialogue">“고맙습니다, 강 요원님. 3년 전에도, 이번에도 결국 큰 빚을 졌습니다.”</p>
 <p class="dialogue">“빚은 무슨. 다음번엔 비공식 회선 말고 근무 시간 중에 정상적으로 결재 올려서 주십시오. 새벽 네 시 출동은 수당도 안 나옵니다.”</p>
@@ -1287,9 +1313,13 @@ function updateHud() {
   if (gameState.hasLog) items.push('접점 이력');
   if (gameState.hasLedger) items.push('한진우 장부');
   if (gameState.hasInsiderInfo) items.push('감찰 녹음칩');
+  if (gameState.contactedSeoyeon === "full") items.push('서연과 교신');
+  if (gameState.contactedSeoyeon === "partial") items.push('서연 교신 시도(끊김)');
+  if (gameState.stealth) items.push('은밀 이동');
   document.getElementById('hud-items').textContent = items.join(' · ');
   const hpEl = document.getElementById('hud-hp'); if (hpEl) { hpEl.textContent = String(Math.max(0, gameState.hp)); hpEl.className = gameState.hp <= 55 ? 'warn' : 'good'; }
   const missEl = document.getElementById('hud-miss'); if (missEl) { missEl.textContent = gameState.badChoices + '/3'; missEl.className = gameState.badChoices >= 2 ? 'warn' : ''; }
+  const timeEl = document.getElementById('hud-time'); if (timeEl) { timeEl.textContent = Math.max(0, gameState.timeLeft) + '분'; timeEl.className = gameState.timeLeft <= 5 ? 'warn' : ''; }
   const holdEl = document.getElementById('hud-hold'); if (holdEl) holdEl.textContent = `장부 ${gameState.hasLedger ? 'O' : '✕'} · 녹음칩 ${gameState.hasInsiderInfo ? 'O' : '✕'} · 은분탄 ${Math.max(0, gameState.ammo)}발`;
 
   const condEl = document.getElementById('hud-cond');
@@ -1330,8 +1360,20 @@ function renderText(node) {
   const soloNote = a === 0 ? "탄환이 없어 세 지주를 모두 손으로 메워야 했다." : man > 0 ? `남은 ${man}개 지주는 손으로 메워야 했다.` : "세 지주 모두 탄환으로 연결했다.";
   const ledgerPhotoSentence = gameState.hasLedger ? "스캐너로 장부 핵심 페이지와 도면을 촬영했다. 내장 메모리에 저장. 지상에서 통신망에 접속하면 즉시 쏠 수 있는 패킷이다." : "스캐너로 기록철 사본과 도면을 촬영했다. 내장 메모리에 저장. 지상에서 통신망에 접속하면 즉시 쏠 수 있는 패킷이다.";
   const whistleSendSentence = gameState.hasLedger ? "인주 결계 은폐 장부, 30억 횡령 스캔본, 박 경위 사살 지시 녹취. 중앙지검과 언론사 기자 열두 명에게 동시에 전송됐다." : "기록철 사본과 도면, 박 경위 사살 지시 녹취. 중앙지검과 언론사 기자 열두 명에게 동시에 전송됐다. 장부가 없어 폭로 위력은 반쪽짜리다.";
-  const locationClue = gameState.askedLocation ? "<p>서연이 남긴 말 — 지하 2층 배전실, 4번 차단기 옆 기록실 — 을 되뇌었다.</p>" : "";
-  return raw.replaceAll("{{soloSentence}}", soloSentence).replaceAll("{{soloManualNote}}", soloNote).replaceAll("{{ammo}}", String(Math.max(0, gameState.ammo))).replaceAll("{{ammoWord}}", ammoWord(gameState.ammo)).replaceAll("{{ledgerPhotoSentence}}", ledgerPhotoSentence).replaceAll("{{whistleSendSentence}}", whistleSendSentence).replaceAll("{{locationClue}}", locationClue);
+  const gateArrival = gameState.earlyArrival ? "<p>04시 18분. 서둘러 도착했다. 성수동 공장 지대 막다른 골목. 젖은 쇳내, 폐유 냄새. 방화문 틈이 아직 넓다. 임계치까지 7분 남았다. 서둘러 온 보람이다.</p>" : "<p>04시 20분. 성수동 공장 지대 막다른 골목. 젖은 쇳내, 폐유 냄새. 임계치까지 5분 남았다.</p>";
+  const driveDepart = gameState.earlyArrival ? "<p>04시 10분. 강변북로, 와이퍼가 빗물을 밀어냈다. 한강 위 물안개. 대교 항공장애등이 흐릿하게 번졌다.</p>" : "<p>04시 12분. 강변북로, 와이퍼가 빗물을 밀어냈다. 한강 위 물안개. 대교 항공장애등이 흐릿하게 번졌다.</p>";
+  const driveHook = gameState.earlyArrival ? "<p>액셀을 밟았다. 04시 14분. 11분 남았다.</p>" : "<p>액셀을 밟았다. 04시 16분. 9분 남았다.</p>";
+  const seoyeonSpeaker = gameState.contactedSeoyeon === "full" ? "<p>천장 스피커가 지지직거렸다. 아까 교신했던 목소리다.</p>\n<p class=\"dialogue\">“들려요? 레버는 내가 쥐고 있어요. 어깨는… 괜찮아요. 아직 버텨요.”</p>\n<p>말이 뚝 끊겼다.</p>" : gameState.contactedSeoyeon === "partial" ? "<p>천장 스피커가 지지직거렸다. 잡음 사이로 한 토막만 흘렀다.</p>\n<p class=\"dialogue\">“…여보세요… 레버…”</p>\n<p>말이 뚝 끊겼다.</p>" : "<p>천장 스피커가 지지직거렸다.</p>\n<p class=\"dialogue\">“아직 살아 있어요. 레버는 내가 쥐고 있어요—”</p>\n<p>말이 뚝 끊겼다.</p>";
+  const stealthLine = gameState.stealth ? "<p>발소리를 죽이고 들어왔다. 타격대는 아직 이 복도에 닿지 않았다.</p>" : "";
+  const contactRecall = gameState.contactedSeoyeon === "full" ? "<p>아까 인터폰 너머로 들었던 목소리가 떠올랐다. 레버는 내가 쥐고 있어요. 그 말 하나가 지금도 유효하다.</p>" : "";
+  const climaxCareRecall = gameState.caredForSeoyeon ? "<p>계단을 오르며 서연 어깨를 한 번 더 확인했다. 아까 챙긴 붕대가 단단히 묶여 있었다.</p>" : "";
+  const contactEpilogue = gameState.contactedSeoyeon === "full" ? "<p>인터폰 너머로 “레버는 내가 쥐고 있어요”라고 말하던 목소리가, 이제는 병원 복도에서 오빠의 손을 잡고 있었다.</p>" : "";
+  const caredEpilogue = gameState.caredForSeoyeon ? "<p>서연이 어깨를 만지며 웃었다. “지하에서부터 챙겨 줘서, 버틸 수 있었어요.” 지하에서 먼저 확인했던 붕대가 그대로였다.</p>" : "";
+  const driveReadLine = gameState.driveIntel ? "<p>신호 대기 중에 읽은 마지막 줄이 떠올랐다. 최태식은 이미 명분을 챙겨 뒀다. 감찰위 소집 예정, 오전 10시.</p>" : "";
+  const nameplateLine = gameState.knowsWardenName ? "<p>물 위로 깨진 안전모 조각, 누렇게 변색된 교대판이 떠다녔다. 명패가 보였다. ‘야간 당직 반장: 최영철 / 배전 기사: 박성훈, 이기태, 정민수.’ 네 명. 그날 밤 이후 돌아가지 못한 이름들이다.</p>" : "<p>물 위로 깨진 안전모 조각, 누렇게 변색된 교대판이 떠다녔다. 명패가 스쳤지만 발걸음을 멈추지 않았다. 이름까지 확인할 시간은 없었다.</p>";
+  const wardenNameLine = gameState.knowsWardenName ? "<p>명패 속 야간 당직 반장 최영철이 아니었을까. 그날 밤 이 회랑에 갇혔던 사내의 모습 그대로였다.</p>" : "<p>그날 밤 이 회랑에 갇혔던 사내의 모습 그대로였다. 이름은 아직 모른다. 명패를 읽지 않았으니까.</p>";
+  const locationClue = gameState.askedLocation ? "<p class=\"dialogue\">“지상 연결부 계단참 인터폰에 있어요. 전화 끊고 다시 지하로 내려갈게요. 그쪽에서 오시면 인터폰으로 불러요.”</p>\n<p>서연이 남긴 말을 되뇌었다. 인터폰 위치를 알았다.</p>" : "";
+  return raw.replaceAll("{{soloSentence}}", soloSentence).replaceAll("{{soloManualNote}}", soloNote).replaceAll("{{ammo}}", String(Math.max(0, gameState.ammo))).replaceAll("{{ammoWord}}", ammoWord(gameState.ammo)).replaceAll("{{ledgerPhotoSentence}}", ledgerPhotoSentence).replaceAll("{{whistleSendSentence}}", whistleSendSentence).replaceAll("{{locationClue}}", locationClue).replaceAll("{{gateArrival}}", gateArrival).replaceAll("{{driveDepart}}", driveDepart).replaceAll("{{driveHook}}", driveHook).replaceAll("{{seoyeonSpeaker}}", seoyeonSpeaker).replaceAll("{{stealthLine}}", stealthLine).replaceAll("{{contactRecall}}", contactRecall).replaceAll("{{climaxCareRecall}}", climaxCareRecall).replaceAll("{{contactEpilogue}}", contactEpilogue).replaceAll("{{caredEpilogue}}", caredEpilogue).replaceAll("{{driveReadLine}}", driveReadLine).replaceAll("{{nameplateLine}}", nameplateLine).replaceAll("{{wardenNameLine}}", wardenNameLine);
 }
 
 function renderNode(nodeId, opts) {
@@ -1342,6 +1384,7 @@ function renderNode(nodeId, opts) {
   if (nodeId === "ch5_ritual_coop" || nodeId === "ch5_ritual_solo") gameState.ritualAmmo = ammoBefore;
   if (opts.runAction !== false && node.action) node.action();
   if (opts.runAction !== false) gameState.stepCount++;
+  if (opts.runAction !== false && !opts.skipTime) gameState.timeLeft = Math.max(0, gameState.timeLeft - 1);
   updateHud();
   try { const r = JSON.parse(localStorage.getItem(READ_KEY) || "[]"); if (!r.includes(nodeId)) { r.push(nodeId); localStorage.setItem(READ_KEY, JSON.stringify(r)); } } catch (e) {}
   const rb2 = document.getElementById('rules-box'); if (rb2) rb2.style.display = nodeId === "ch1_call" ? '' : 'none';
@@ -1390,11 +1433,14 @@ function renderNode(nodeId, opts) {
       if (noChip) label += " — 녹음칩 없음 — 선택 불가";
       if (noLedger) label += " — 장부 없음 — 선택 불가";
       const ms = document.createElement('span'); ms.textContent = label; btn.appendChild(ms);
-      if (c.sub) { const ss = document.createElement('span'); ss.className = 'choice-sub'; ss.textContent = c.sub; btn.appendChild(ss); }
+      const subText = c.subFn ? c.subFn(gameState) : c.sub;
+      if (subText) { const ss = document.createElement('span'); ss.className = 'choice-sub'; ss.textContent = subText; btn.appendChild(ss); }
       if (blocked) { btn.disabled = true; btn.onclick = () => showToast("조건이 맞지 않아 선택할 수 없습니다."); choiceBox.appendChild(btn); return; }
       btn.onclick = () => {
         const before = snapshotState(); historyStack.push({ nodeId: currentNodeId, state: before });
-        if (c.action) c.action(); goNode(c.next); diffToast(before, gameState); scrollToSheetTop();
+        if (c.action) c.action();
+        if (c.timeCost) gameState.timeLeft = Math.max(0, gameState.timeLeft - c.timeCost);
+        goNode(c.next); diffToast(before, gameState); scrollToSheetTop();
       };
       choiceBox.appendChild(btn);
     });
@@ -1426,11 +1472,12 @@ function resetStory() {
   memoryUnlocked = kept.slice();
   gameState.ammo = 3; gameState.ritualAmmo = -1; gameState.hp = 100; gameState.badChoices = 0; gameState.hasLog = false;
   gameState.hasLedger = false; gameState.hasInsiderInfo = false; gameState.injured = false; gameState.askedLocation = false; gameState.negCard = ""; gameState.stepCount = 0;
+  gameState.timeLeft = 25; gameState.knowsInterphone = false; gameState.earlyArrival = false; gameState.contactedSeoyeon = ""; gameState.stealth = false; gameState.driveIntel = false; gameState.knowsWardenName = false; gameState.caredForSeoyeon = false;
   historyStack = [];
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   const rb = document.getElementById('resume-btn'); if (rb) rb.style.display = 'none';
   const note = document.getElementById('save-note'); if (note) note.textContent = '';
-  goNode("ch1_call"); scrollToSheetTop();
+  goNode("ch1_call", { skipTime: true }); scrollToSheetTop();
   // 처음으로 돌아가도 달성 기록은 그대로 유지돼야 한다.
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(kept)); } catch (e) {}
   memoryUnlocked = kept.slice();
@@ -1444,7 +1491,7 @@ updateArchiveBadge();
   loadSettings();
   try { const r0 = localStorage.getItem(SAVE_KEY); if (r0) { const rb = document.getElementById('resume-btn'); if (rb) { rb.style.display = ''; try { rb.textContent = '이어하기 · ' + JSON.parse(r0).state.stepCount + '장면부터'; } catch (e2) {} } } } catch (e) {}
 })();
-goNode("ch1_call", { skipSave: true });
+goNode("ch1_call", { skipSave: true, skipTime: true });
 </script>
 </body>
 </html>
