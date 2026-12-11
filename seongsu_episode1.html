@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>제1화. 잿빛 새벽의 기록 (v15.2)</title>
+<title>제1화. 잿빛 새벽의 기록 (v15.3)</title>
 <style>
   :root {
     --bg-base: #0c0e11;
@@ -324,7 +324,6 @@
       <div class="hud-item"><span>체력</span><strong id="hud-hp">100</strong></div>
       <div class="hud-item"><span>판단 미스</span><strong id="hud-miss">0/3</strong></div>
       <div class="hud-item"><span>남은 시간</span><strong id="hud-time">25분</strong></div>
-      <div class="hud-item"><span>가진 것</span><strong id="hud-hold">장부 ✕ · 녹음칩 ✕ · 은분탄 3발</strong></div>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
       <span style="font-size:0.8rem; color:var(--text-secondary);" id="hud-step">제1장</span>
@@ -502,8 +501,8 @@ const storyNodes = {
     stepLabel: "제1장",
     text: `{{driveDepart}}
 {{locationClue}}
-<p>조수석 파형 분석기. 출발 전 조회 결과가 떠 있다. 운전 중엔 못 본다. 신호 대기 때나 볼 일이다.</p>
-<p>한진우. 3년 전 성수동 굴착 현장 지맥 역류를 이틀 만에 틀어막은 민간 자문관. 봄에 사라졌다. 직후 최태식이 사무실을 뒤집어엎고 캐비닛을 쓸어갔다.</p>
+<p>조수석 파형 분석기. 출발 전 조회 결과가 떠 있다.</p>
+<p>한진우. 성수동 굴착 현장 지맥 역류를 3년 전 이틀 만에 틀어막은 민간 자문관. 올봄에 사라졌다. 직후 최태식이 사무실을 뒤집어엎고 캐비닛을 쓸어갔다.</p>
 <div class="doc-insert">[삭제 이력 조회 — 감사실 보안 서버]
 - 대상: 성수 제2 변전소 지하 수맥·봉인석 점검 보고서 (2023.12~2026.02)
 - 최종 열람자: 최태식 / 박철수
@@ -551,7 +550,7 @@ const storyNodes = {
     stepLabel: "제2장",
     text: `<p>문이 닫히기 직전, 문틀 틈새에 티타늄 쐐기를 박았다. 콰직. 유압 경첩이 헛돌았다.</p>
 <p>옆 벽면 구형 출입 제어반 덮개를 나이프로 뜯었다. 30년 묵은 먼지와 전자기기 특유의 탄내가 코를 찔렀다.</p>
-<p>파형 분석기 프로브를 단자에 물렸다. 릴레이 카운터 바늘은 멈춘 채였다. EEPROM 칩 표면엔 유성펜 점검 날짜가 흐릿하게 남아 있다. 2023년 11월. 한진우가 마지막으로 이곳을 점검한 날짜다.</p>
+<p>파형 분석기 프로브를 단자에 물렸다. 릴레이 카운터 바늘은 멈춘 채였다. EEPROM 칩 표면엔 유성펜 점검 날짜가 흐릿하게 남아 있다. 2026년 2월. 한진우가 마지막으로 이곳을 점검한 날짜다.</p>
 <div class="doc-insert">[출입 제어반 이력]
 - 03:48 외곽 루프 단선
 - 03:50 관리자 마스터키 인증 / 방화문 해정
@@ -801,7 +800,7 @@ const storyNodes = {
 <p>1층 회랑 작업반장, 혹은 함께 수장된 세 명의 원혼이 접지실로 들어오던 타격대를 덮친 흔적이다. 원혼이 총을 쓸 리 없다. 목덜미 멍은 손으로 조른 흔적처럼 보였다.</p>
 <p>천장 배관에서 빗물이 똑똑 떨어졌다. 04시 50분. 전실 바닥은 복도보다 한 단 높다. 1층 회랑이 허리까지 잠겨도 여긴 발목까지만 찬다.</p>
 <p>봉인석 좌대를 짚어 봤다. 화강암 기단은 차갑고 매끈했다. 다이아몬드 커터 자국. 잘려 나간 자리엔 산화 피막이 희게 끼었다.</p>
-<p>통로 끝. 봉인석 좌대 세 개. 벽면엔 한진우가 봄에 남긴 붉은 분필 화살표 세 개와 짧은 메모.</p>
+<p>통로 끝. 봉인석 좌대 세 개. 벽면엔 한진우가 올봄에 남긴 붉은 분필 화살표 세 개와 짧은 메모.</p>
 <p><em>‘봉인석이 잘린 자리는 산화 피막 때문에 전도율이 급감한다. 접지 지주 청동 캡에 주사·은분을 물리적 충격으로 박아 넣어야 일시적 전도 접점이 생긴다.’</em></p>
 <p><em>‘각 접점은 박은 뒤 30초 안에 다음 접점까지 연결해야 한다. 세 접점을 모두 잇는 순간 삼각 회로가 완성돼 스스로 안정화된다.’</em></p>
 <p>통로 너머 접지실 안쪽에서 박 경위의 고함과 서연의 거친 숨소리가 들렸다.</p>`,
@@ -1309,10 +1308,8 @@ function updateHud() {
   ammoEl.textContent = `${Math.max(0, gameState.ammo)}발`;
   ammoEl.className = gameState.ammo < 3 ? 'warn' : '';
 
-  const items = ['파형 분석기'];
+  const items = ['파형 분석기', `장부 ${gameState.hasLedger ? 'O' : '✕'}`, `녹음칩 ${gameState.hasInsiderInfo ? 'O' : '✕'}`];
   if (gameState.hasLog) items.push('접점 이력');
-  if (gameState.hasLedger) items.push('한진우 장부');
-  if (gameState.hasInsiderInfo) items.push('감찰 녹음칩');
   if (gameState.contactedSeoyeon === "full") items.push('서연과 교신');
   if (gameState.contactedSeoyeon === "partial") items.push('서연 교신 시도(끊김)');
   if (gameState.stealth) items.push('은밀 이동');
@@ -1320,7 +1317,6 @@ function updateHud() {
   const hpEl = document.getElementById('hud-hp'); if (hpEl) { hpEl.textContent = String(Math.max(0, gameState.hp)); hpEl.className = gameState.hp <= 55 ? 'warn' : 'good'; }
   const missEl = document.getElementById('hud-miss'); if (missEl) { missEl.textContent = gameState.badChoices + '/3'; missEl.className = gameState.badChoices >= 2 ? 'warn' : ''; }
   const timeEl = document.getElementById('hud-time'); if (timeEl) { timeEl.textContent = Math.max(0, gameState.timeLeft) + '분'; timeEl.className = gameState.timeLeft <= 5 ? 'warn' : ''; }
-  const holdEl = document.getElementById('hud-hold'); if (holdEl) holdEl.textContent = `장부 ${gameState.hasLedger ? 'O' : '✕'} · 녹음칩 ${gameState.hasInsiderInfo ? 'O' : '✕'} · 은분탄 ${Math.max(0, gameState.ammo)}발`;
 
   const condEl = document.getElementById('hud-cond');
   const currentHp = Math.max(0, gameState.hp);
