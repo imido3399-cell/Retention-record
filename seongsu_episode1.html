@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>제1화. 잿빛 새벽의 기록 (v15.9)</title>
+<title>제1화. 잿빛 새벽의 기록 (v15.10)</title>
 <meta name="description" content="새벽 네 시, 비공식 회선으로 걸려온 전화. 성수동 구 변전소 지하 2층, 25분 안에 코어 임계치를 막아라. 퇴마록 스타일 어반 판타지 인터랙티브 게임북. 무료, 설치 없이 바로 플레이. 결말 7개.">
 <meta property="og:title" content="제1화. 잿빛 새벽의 기록">
 <meta property="og:description" content="새벽 네 시, 비공식 회선으로 걸려온 전화. 성수동 구 변전소 지하 2층, 25분 안에 코어 임계치를 막아라. 퇴마록 스타일 어반 판타지 인터랙티브 게임북. 무료, 설치 없이 바로 플레이. 결말 7개.">
@@ -654,14 +654,14 @@ const storyNodes = {
     kicker: "제2장 · 1994년의 회랑",
     title: "물결 위의 파수꾼",
     stepLabel: "제2장",
-    text: `<p>회랑 한가운데, 붉은 비상등 아래 검은 윤곽이 일어났다. 키 2미터는 넘어 보인다. 빛바랜 황토색 작업복. 찌그러진 노란 안전모. 얼굴 자리엔 이목구비 대신 젖은 머리카락과 검은 물그림자만 소용돌이쳤다.</p>
+    text: `<p>04시 35분. 회랑 한가운데, 붉은 비상등 아래 검은 윤곽이 일어났다. 키 2미터는 넘어 보인다. 빛바랜 황토색 작업복. 찌그러진 노란 안전모. 얼굴 자리엔 이목구비 대신 젖은 머리카락과 검은 물그림자만 소용돌이쳤다.</p>
 <p>깨진 손전등 끝에선 불빛 대신 시커먼 안개가 뚝뚝 흘러 수면을 검게 물들였다.</p>
 {{wardenNameLine}}
 <p>안전모 스티커. ‘안전 제일.’ 반쯤 지워졌다. 손전등은 아직도 손에 쥐어져 있다. 불빛은 꺼졌지만 손아귀는 풀리지 않았다. 그 손이 지금도 회랑을 지키고 있었다.</p>
 <p class="dialogue">“……배수 펌프…… 안 돌아가…… 왜 아무도…… 안 내려와…….”</p>
 <p>전류 잡음 섞인 쉰 목소리. 양옆 고압 케이블 다발이 구렁이처럼 들썩이며 푸른 전류를 뿜었다.</p>
-<p>그때 손전등 불빛이 작업반장 뒤쪽 분전함 선반 위를 스쳤다. 물 닿지 않은 선반. 주사 부적 틈에 꽂힌 짙은 갈색 가죽 장부. 한진우의 원장이다.</p>
-<p>놈이 케이블을 채찍처럼 휘두르며 덮쳐 온다. 04시 35분. 지상 대면까지 25분 남았다.</p>`,
+<p>그때 내 손전등 불빛이 작업반장 뒤쪽 분전함 선반 위를 스쳤다. 물 닿지 않은 선반. 주사 부적 틈에 꽂힌 짙은 갈색 가죽 장부. 한진우의 원장이다.</p>
+<p>놈이 케이블을 채찍처럼 휘두르며 덮쳐 온다.</p>`,
     choices: [
       { text: "라이터 던져 장부 회수", sub: "소음으로 유도해 사각에서 장부를 챙긴다. 1분 소모.", next: "ch2_steal", timeCost: 1, action: () => { gameState.hasLedger = true; } },
       { text: "은분탄으로 제압", sub: "작업반장 가슴에 은분탄을 쏜다. 은분탄 1발 소모.", next: "ch2_shoot", requiresAmmo: 1, action: () => { gameState.ammo--; gameState.hasLedger = true; } },
@@ -738,7 +738,7 @@ const storyNodes = {
     text: `<p>문틈으로 복도를 살폈다. 전술 헬멧, 방탄복. 타격대 1조 요원 두 명이 소총을 앞세우고 전진한다. 무전기에서는 잡음만 흐른다. 지하에선 무전도 제대로 안 터진다. 두 사람은 서로의 등만 믿고 간다.</p>
 <p class="dialogue">“이상하지 않냐? 단순 시설 점검인데 왜 실탄에 철갑탄까지 물려 준 거지? 최 실장님이 직접 현장까지 행차하시고.”</p>
 <p class="dialogue">“입 닥치고 앞이나 봐. 기밀 유출자 발견 즉시 사살 허가 떨어졌다는 건 윗선 목이 달린 문제라는 뜻이니까.”</p>
-<p>현직 요원을 상대로 사살 허가. 최태식은 이 지하 일을 변칙 사고로 위장해 나도, 서연도, 기록도 한꺼번에 묻을 작정이다. 04시 11분 경보 전부터 타격대 차량이 대기 중이었다.</p>
+<p>현직 요원을 상대로 사살 허가. 최태식은 이 지하 일을 변칙 사고로 위장해 나도, 서연도, 기록도 한꺼번에 묻을 작정이다. 04시 11분 경보 전부터 타격대 차량이 대기 중이었을 것이다.</p>
 <p>두 요원이 모퉁이를 도는 틈에 반대편 폐쇄 기록실 앞까지 미끄러졌다.</p>
 <p>04시 45분. 10분 안에 코어를 멈추지 못하면 1층 회랑이 허리까지 잠긴다. 퇴로가 끊긴다.</p>`,
     choices: [
@@ -831,7 +831,7 @@ const storyNodes = {
 <p>콰직—!! 노즐 밸브가 콘크리트 모서리에 부딪혀 파열됐다. 고압 질소와 묵은 분말이 폭발하듯 뿜어져 복도를 백색 연막으로 뒤덮었다.</p>
 <p>시야가 지워지자 요원들이 허공에 난사를 시작했다. 연막 아래로 몸을 낮춰 미끄러졌다. 리볼버를 뽑았다. 방탄복이 덮지 못한 선두 요원 오른쪽 무릎 관절. 정조준, 방아쇠.</p>
 <p>탕—!! 은분탄이 무릎 보호대를 뚫고 박혔다. 선두 요원이 비명을 지르며 나동그라졌다. 소총을 걷어찼다. 총구를 돌리던 부사수 손목을 꺾어 벽에 처박았다. 이중 격벽 방화문을 걸어 잠갔다.</p>
-<p>은분탄을 한 발 더 썼다. 남은 탄환은 {{ammoWord}}뿐이다. 통로 끝 철문을 밀었다.</p>
+<p>은분탄 한 발을 썼다. 남은 탄환은 {{ammoWord}}뿐이다. 통로 끝 철문을 밀었다.</p>
 <p>탄환은 줄었다. 앞은 열렸다.</p>`,
     choices: [
       { text: "심부 접지실 전실로 발을 내딛는다.", next: "ch4_descent" }
@@ -844,7 +844,7 @@ const storyNodes = {
     text: `<p>정면 돌파도, 은분탄 소모도 피하기로 했다. 두 손을 들어 투항하는 척 거리를 좁혔다.</p>
 <p class="dialogue">“진정해. 나도 감사실 명령 받고 내려온 현장 반장이야. 최 실장님한테 직접 보고할 물건이 있어서 그래.”</p>
 <p>거리가 좁혀진 순간, 파형 분석기 경보음을 터뜨리며 선두 요원 총열을 옆으로 쳐냈다. 탕—! 빗나간 총탄이 천장 형광등을 박살 냈다.</p>
-<p>하지만 방탄복 요원 둘을 맨손으로 제압하긴 무리였다. 선두 요원을 쓰러뜨리는 찰나, 부사수 소총 개머리판이 왼쪽 갈비뼈를 후려쳤다. 섬광 유탄 파편이 왼쪽 허벅지를 스쳤다.</p>
+<p>하지만 방탄복 요원 둘을 맨손으로 제압하긴 무리였다. 선두 요원을 쓰러뜨리는 찰나, 부사수 소총 개머리판이 왼쪽 갈비뼈를 후려쳤다. 형광등 파편이 왼쪽 허벅지를 스쳤다.</p>
 <p>부사수 다리를 걸어 넘어뜨리고 이중 격벽 방화문을 잠갔다. 늑골에 금이 갔다. 벽을 짚고 통로를 내려갔다. 식은땀이 빗물처럼 흘렀다.</p>
 <p>벽을 짚지 않으면 설 수 없었다. 접지실까지 몇 걸음 남았나.</p>`,
     choices: [
@@ -891,7 +891,7 @@ const storyNodes = {
 <p>박 경위 총구가 미세하게 흔들렸다. 고개를 돌려 피로 얼룩진 서연을 봤다. 독기로 가득 찬 두 눈. 그 깊은 곳에 두려움에 떠는 흔들림이 비치는 듯했다.</p>
 <p>그의 손가락이 방아쇠에서 떨어졌다. 기회는 지금뿐이다.</p>`,
     choices: [
-      { text: "설득해 함께 의식", sub: "메모와 도면을 보이며 함께 성불시키자고 설득한다.", next: "ch5_ritual_coop" },
+      { text: "설득해 함께 의식", sub: "메모와 도면을 보이며 함께 성불시키자고 설득한다.", next: "ch5_ritual_coop", action: () => { gameState.ritualCoop = true; } },
       { text: "제압하고 단독 의식", sub: "요원을 기습 제압하고 레버를 빼앗는다. 서연이 다칠 수 있다. 은분탄 1발 소모. 위험: 체력 -25·판단 미스 +1·수작업 지주 1곳당 체력 -5", next: "ch5_ritual_solo", requiresAmmo: 1, action: () => { gameState.ammo--; gameState.hp -= 25; gameState.badChoices++; } },
       { text: "레버 함께 당기기", sub: "서연의 분노에 올라타 변전소와 비밀을 통째로 폭파한다.", next: "end_submerged" }
     ]
@@ -993,7 +993,7 @@ const storyNodes = {
 <p>32년간 회랑을 지키려 버틴 그 마음 자체가 결계에 묶여 정제되고 있었다.</p>
 <p>메모의 경고대로였다. 원혼이 풀리면 성수동이 먼저였다. 이름을 불러 닫았기에, 물은 여기까지만 왔다.</p>
 <p>배수 펌프가 다시 돌아갔다. 지하에 고인 물이 서서히 빠지기 시작했다.</p>
-<p>잠시 후 제어반 난간 아래에 쓰러져 있던 서연이 신음을 흘리며 눈을 떴다. 머리가 울렸다. 천장이 두 개로 보였다. 먼저 서연부터 챙겼다. 어깨를 압박 붕대로 묶었다. 피는 멎어가고 있었다.</p>
+{{seoyeonWakeLine}}
 <p>그 다음에야 기절한 박 경위 허리춤에서 마스터 출입 카드키와 무전기 블랙박스 기록 장치를 빼냈다. 04시 55분. 임계치를 넘겼던 코어가 마침내 0을 가리켰다.</p>
 <p class="dialogue">“……정말로, 오빠가 설계한 대로 멈췄네요…….”</p>
 <p>서연은 금빛 입자가 사라진 허공에 묵념한 뒤 내 부축을 받으며 일어섰다.</p>
@@ -1011,12 +1011,12 @@ const storyNodes = {
 {{climaxCareRecall}}
 <p>코트 주머니 속 파형 분석기가 짧게 진동했다. 로컬 저장 데이터, 외부 송신 대기 상태다. 05시 정각.</p>
 <p>이 시간에 이 골목에 사람이 있을 리 없다. 공장들은 문 열기 전. 감사실은 골목 양끝에 통제선을 쳤다. ‘변칙 오염 구역 통제.’</p>
-<p>안개가 자욱해서 세단 네 대가 들어온 것조차 안 보였을 것이다. 목격할 수 없게 만든 거다.</p>
+<p>안개가 자욱해서 세단이 다가오는 것조차 안 보였을 것이다. 목격할 수 없게 만든 거다.</p>
 <p>골목 입구 양방향에서 시커먼 대형 세단 네 대가 미끄러져 들어와 퇴로를 막았다. 차 문이 열렸다. 검은 코트의 백발 중년 사내. 무장 감찰 요원 십여 명. 붉은 벽돌 담벼락 위 저격 조 두 명.</p>
 <p>전조등이 안개를 뚫고 골목을 훑었다. 열여섯 자루 총구가 한 사람을 겨눴다.</p>
 <p>특수수사국 감사실장 최태식. 말끔하게 빗어 넘긴 백발. 날카로운 눈매가 피와 흙탕물로 엉망인 내 방수 코트를 위아래로 훑었다.</p>
 <p class="dialogue">“강태현 요원. 상부 보고도 없이 1급 보안 시설에 무단 침입해 감찰 요원들까지 제압하다니. 한진우의 불법 반출 장부를 넘기게. 협조하면 일시적 정신 착란으로 처리해 파면 선에서 끝내 주지.”</p>
-<p>최 실장이 손을 내밀었다. 젖은 앞머리를 쓸어 넘기며 코웃음을 쳤다.</p>
+<p>최 실장이 손을 내밀었다. 나는 젖은 앞머리를 쓸어 넘기며 코웃음을 쳤다.</p>
 <p class="dialogue">“조건이 너무 짠데요, 실장님. 밑에서 박 경위님이 30억 횡령, 봉인석 밀반출, 민간인 사살 지시까지 블랙박스에 다 남겨 주셨거든요.”</p>
 <p>최 실장 눈꼬리가 미세하게 경련했다.</p>
 <p class="dialogue">“변칙 오염 구역에서 녹음된 파일은 간섭으로 조작된 가짜라고 발표하면 그만이야! 넌 오늘 현장에서 변칙체에 휩쓸려 순직 처리될 거다!”</p>
@@ -1055,7 +1055,7 @@ const storyNodes = {
     title: "먼저 깔 패",
     stepLabel: "제6장",
     text: `<p>최태식의 눈이 내 품을 훑었다.</p>
-<p>먼저 깔 패 하나가 판을 정한다. 장부는 돈의 흐름, 녹음칩은 목줄, 감찰위는 목을 치는 칼. 서연의 증언은 오늘 밤 여기서 일어난 일의 목격자다.</p>`,
+<p>먼저 깔 패 하나가 판을 정한다. 장부는 돈의 흐름, 녹음칩은 목줄, 감찰위는 목을 치는 칼. 서연의 증언은 오늘 밤 여기서 일어난 일의 생생한 목격담이다.</p>`,
     choices: [
       { text: "장부부터 깐다", sub: "가죽 장부를 먼저 보인다.", next: "ch6_round3", requiresLedger: true, action: () => { gameState.negCard = "장부"; } },
       { text: "녹음칩부터 깐다", sub: "녹음칩을 먼저 튼다.", next: "ch6_round3", requiresChip: true, action: () => { gameState.negCard = "녹음칩"; } },
@@ -1149,7 +1149,7 @@ const storyNodes = {
     endingName: "기록 02 · 진흙탕의 계약",
     text: `<p>서연을 뒤로 물렸다. 최태식 바로 앞까지 걸어 나갔다. 총구 열여섯 개가 가슴을 겨눴지만 눈썹 하나 까딱하지 않았다.</p>
 <p class="dialogue">“실장님, 오늘 오전 10시 감찰위에서 국장실이 실장님 목을 치기로 한 건 아실 겁니다. 봉인석 밀반출 건 때문에 윗선은 이미 새 결계 관리자를 찾고 있겠죠.”</p>
-<p>품에서 한진우의 역접지 도면과 1994년 시공 기록을 꺼내 보였다.</p>
+<p>파형 분석기를 꺼내 장부 스캔본과 역접지 도면을 띄워 보였다.</p>
 <p class="dialogue">“1994년 인주 결계는 소멸했습니다. 하지만 지맥을 누르고 변칙 에너지를 정제하는 한진우의 술식 도면은 제 손에 있습니다.”</p>
 <p class="dialogue">“이 도면만 있으면 한강 변 다른 폐쇄 구역에서도 같은 회로를 복원할 수 있습니다. 실장님이 쥔 정·재계 영약 상납 명단과 제 현장 통제 능력을 합치면, 국장실 윗선까지 역으로 목줄을 쥘 수 있습니다.”</p>
 <p>등 뒤에서 서연이 숨을 들이켰다.</p>
@@ -1194,8 +1194,10 @@ const storyNodes = {
 <p>다음 날 아침 뉴스. 성수동 구 변전소 일대 원인 불명 지반 침하와 대규모 정전. 특수수사국은 현장 반경 500미터를 영구 통제 구역으로 봉쇄하고 콘크리트로 지하 입구를 완전히 메웠다.</p>
 <p>통제 구역 펜스엔 ‘출입 금지’ 표지판이 붙었다. 펜스 안쪽에선 아직도 변압기 웅웅거리는 소리가 들렸다.</p>
 <p>그날 이후 성수동 공장 지대에선 비 오는 새벽 네 시마다 낡은 변압기 웅웅거리는 소리와 함께, 끊어진 구내 인터폰 회선으로 누군가의 무전 신호가 잡힌다는 소문이 돌기 시작했다.</p>
-<p>한 달 뒤, 통제 구역 펜스 앞에 국화 다발이 놓였다. 서연은 그날 이후 성수동에 얼씬도 하지 않았다. 가끔 새벽에 전화가 온다. 물소리만 들리다 끊긴다. 나는 그때마다 대답한다. “교대 시간은 아직이야.”</p>
-<p>수화기를 들면 젖은 쇳내와 함께 낮은 남자의 목소리가 들린다. <em>“……교대 시간이야. 다음 당직자, 언제 내려오나…….”</em></p>`
+<p>한 달 뒤, 통제 구역 펜스 앞에 국화 다발이 놓였다. 그날 이후 서연은 변전소 근처엔 얼씬도 하지 않았다. 단 한 번, 펜스 앞에 국화만 놓고 갔다.</p>
+<p>비 오는 새벽 네 시마다, 끊어진 구내 인터폰 회선으로 신호가 잡힌다. 물소리만 들리다 끊긴다. 그럴 때마다 젖은 쇳내와 함께 낮은 남자의 목소리가 들린다. <em>“……교대 시간이야. 다음 당직자, 언제 내려오나…….”</em></p>
+<p>나는 그때마다 대답한다. “교대 시간은 아직이야.”</p>
+<p>그 목소리는 이제 내 것이다. 여기 남아 다음 당직자를 부르는 건 나다.</p>`
   },
 
   "end_incomplete": {
@@ -1462,8 +1464,9 @@ function renderText(node) {
   const round1Thought = gameState.knowsTen ? "<p>파면이라. 오전 10시면 저쪽에서 먼저 목을 칠 텐데.</p>" : "<p>파면이라. 그럴듯한 말이다. 하지만 장부와 녹음칩이 내 손에 있다.</p>";
   const soloNameLine = gameState.knowsWardenName ? "<p>명패에서 본 이름이다. 그날 밤 회랑에서 읽은 이름, 최영철.</p>" : "<p>오빠 노트에서 본 이름이다. 서연이 알려 준 이름, 최영철.</p>";
   const logWaiverLine = gameState.hasLog ? "<p>접점 이력을 봤던 덕에 결계 구조가 보인다. 수작업 한 곳은 피막을 긁지 않고도 접점을 찾을 수 있다.</p>" : "";
+  const seoyeonWakeLine = gameState.ritualCoop ? "<p>잠시 후 제어반 난간에 기대어 주저앉은 서연이 신음을 흘렸다. 먼저 서연부터 챙겼다. 어깨를 압박 붕대로 묶었다. 피는 멎어가고 있었다.</p>" : "<p>잠시 후 제어반 난간 아래에 쓰러져 있던 서연이 신음을 흘리며 눈을 떴다. 머리가 울렸다. 천장이 두 개로 보였다. 먼저 서연부터 챙겼다. 어깨를 압박 붕대로 묶었다. 피는 멎어가고 있었다.</p>";
   const locationClue = gameState.askedLocation ? "<p class=\"dialogue\">“지상 연결부 계단참 인터폰에 있어요. 전화 끊고 다시 지하로 내려갈게요. 그쪽에서 오시면 인터폰으로 불러요.”</p>\n<p>서연이 남긴 말을 되뇌었다. 인터폰 위치를 알았다.</p>" : "";
-  return raw.replaceAll("{{soloSentence}}", soloSentence).replaceAll("{{soloManualNote}}", soloNote).replaceAll("{{ammo}}", String(Math.max(0, gameState.ammo))).replaceAll("{{ammoWord}}", ammoWord(gameState.ammo)).replaceAll("{{ledgerPhotoSentence}}", ledgerPhotoSentence).replaceAll("{{whistleSendSentence}}", whistleSendSentence).replaceAll("{{locationClue}}", locationClue).replaceAll("{{gateArrival}}", gateArrival).replaceAll("{{driveDepart}}", driveDepart).replaceAll("{{driveHook}}", driveHook).replaceAll("{{seoyeonSpeaker}}", seoyeonSpeaker).replaceAll("{{stealthLine}}", stealthLine).replaceAll("{{contactRecall}}", contactRecall).replaceAll("{{climaxCareRecall}}", climaxCareRecall).replaceAll("{{contactEpilogue}}", contactEpilogue).replaceAll("{{caredEpilogue}}", caredEpilogue).replaceAll("{{driveReadLine}}", driveReadLine).replaceAll("{{nameplateLine}}", nameplateLine).replaceAll("{{wardenNameLine}}", wardenNameLine).replaceAll("{{nameSourceLine}}", nameSourceLine).replaceAll("{{arcThreat}}", arcThreat).replaceAll("{{arcQuestion}}", arcQuestion).replaceAll("{{arcAnswer}}", arcAnswer).replaceAll("{{chipCorroboration}}", chipCorroboration).replaceAll("{{round1Thought}}", round1Thought).replaceAll("{{soloNameLine}}", soloNameLine).replaceAll("{{logWaiverLine}}", logWaiverLine).replaceAll("{{soloManualLead}}", soloManualLead);
+  return raw.replaceAll("{{soloSentence}}", soloSentence).replaceAll("{{seoyeonWakeLine}}", seoyeonWakeLine).replaceAll("{{soloManualNote}}", soloNote).replaceAll("{{ammo}}", String(Math.max(0, gameState.ammo))).replaceAll("{{ammoWord}}", ammoWord(gameState.ammo)).replaceAll("{{ledgerPhotoSentence}}", ledgerPhotoSentence).replaceAll("{{whistleSendSentence}}", whistleSendSentence).replaceAll("{{locationClue}}", locationClue).replaceAll("{{gateArrival}}", gateArrival).replaceAll("{{driveDepart}}", driveDepart).replaceAll("{{driveHook}}", driveHook).replaceAll("{{seoyeonSpeaker}}", seoyeonSpeaker).replaceAll("{{stealthLine}}", stealthLine).replaceAll("{{contactRecall}}", contactRecall).replaceAll("{{climaxCareRecall}}", climaxCareRecall).replaceAll("{{contactEpilogue}}", contactEpilogue).replaceAll("{{caredEpilogue}}", caredEpilogue).replaceAll("{{driveReadLine}}", driveReadLine).replaceAll("{{nameplateLine}}", nameplateLine).replaceAll("{{wardenNameLine}}", wardenNameLine).replaceAll("{{nameSourceLine}}", nameSourceLine).replaceAll("{{arcThreat}}", arcThreat).replaceAll("{{arcQuestion}}", arcQuestion).replaceAll("{{arcAnswer}}", arcAnswer).replaceAll("{{chipCorroboration}}", chipCorroboration).replaceAll("{{round1Thought}}", round1Thought).replaceAll("{{soloNameLine}}", soloNameLine).replaceAll("{{logWaiverLine}}", logWaiverLine).replaceAll("{{soloManualLead}}", soloManualLead);
 }
 
 const sceneArt = {
